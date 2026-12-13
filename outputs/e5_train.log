@@ -1,0 +1,33 @@
+GPU=Tesla T4  amp=torch.float16
+args={'name': 'e5', 'model': 'intfloat/e5-base', 'prefix': 'e5', 'neg': 'bm25,bert', 'epochs': 3, 'batch': 32, 'hard': 3, 'lr': 2e-05, 'tau': 0.05, 'q_len': 128, 'd_len': 256, 'min_reviews': 3, 'no_grad_ckpt': False, 'enc_batch': 256, 'device': 'cuda', 'max_steps': 0}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7472.39it/s]
+/usr/local/lib/python3.13/dist-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+epoch 0 (pretrained) {1: 0.119, 10: 0.3535, 100: 0.7085}
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1247.38it/s]
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+ep1 step 100/562 loss 2.4738 (2.94s/step, eta 23m)
+ep1 step 200/562 loss 1.1513 (2.94s/step, eta 18m)
+ep1 step 300/562 loss 1.0305 (2.94s/step, eta 13m)
+ep1 step 400/562 loss 0.9584 (2.94s/step, eta 8m)
+ep1 step 500/562 loss 0.9265 (2.94s/step, eta 3m)
+epoch 1 val {1: 0.3175, 10: 0.6425, 100: 0.9305}
+ep2 step 100/562 loss 0.7524 (2.93s/step, eta 23m)
+ep2 step 200/562 loss 0.7667 (2.93s/step, eta 18m)
+ep2 step 300/562 loss 0.7656 (2.93s/step, eta 13m)
+ep2 step 400/562 loss 0.7545 (2.93s/step, eta 8m)
+ep2 step 500/562 loss 0.7586 (2.93s/step, eta 3m)
+epoch 2 val {1: 0.325, 10: 0.646, 100: 0.9345}
+ep3 step 100/562 loss 0.6208 (2.93s/step, eta 23m)
+ep3 step 200/562 loss 0.6561 (2.93s/step, eta 18m)
+ep3 step 300/562 loss 0.6097 (2.93s/step, eta 13m)
+ep3 step 400/562 loss 0.6425 (2.93s/step, eta 8m)
+ep3 step 500/562 loss 0.6116 (2.93s/step, eta 3m)
+epoch 3 val {1: 0.326, 10: 0.6485, 100: 0.937}
+best val R@10 = 0.6485
+final val {1: 0.326, 10: 0.6485, 50: 0.8855, 100: 0.937}
+proxy rot0 (3 reviews) {10: 0.551, 100: 0.875}
+proxy rot1 (3 reviews) {10: 0.556, 100: 0.8775}
+proxy rot2 (3 reviews) {10: 0.561, 100: 0.8675}
+done

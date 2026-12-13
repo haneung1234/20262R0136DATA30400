@@ -1,0 +1,690 @@
+{
+ "params": {
+  "k1": 6.0,
+  "b": 1.0,
+  "fw": {
+   "title": 4,
+   "store": 3,
+   "features": 1,
+   "description": 1
+  }
+ },
+ "val_recall": {
+  "10": 0.567,
+  "100": 0.8825
+ },
+ "log": [
+  {
+   "params": {
+    "k1": 0.9,
+    "b": 0.75,
+    "fw": {
+     "title": 1,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.3915,
+    "100": 0.744
+   }
+  },
+  {
+   "params": {
+    "k1": 2.0,
+    "b": 0.75,
+    "fw": {
+     "title": 1,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.4445,
+    "100": 0.801
+   }
+  },
+  {
+   "params": {
+    "k1": 3.0,
+    "b": 0.75,
+    "fw": {
+     "title": 1,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.4625,
+    "100": 0.812
+   }
+  },
+  {
+   "params": {
+    "k1": 4.0,
+    "b": 0.75,
+    "fw": {
+     "title": 1,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.467,
+    "100": 0.821
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 0.75,
+    "fw": {
+     "title": 1,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.468,
+    "100": 0.825
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 0.5,
+    "fw": {
+     "title": 1,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.38,
+    "100": 0.76
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 0.9,
+    "fw": {
+     "title": 1,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.4975,
+    "100": 0.851
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 1,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5145,
+    "100": 0.8635
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 2,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5455,
+    "100": 0.8745
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 3,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5545,
+    "100": 0.88
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.565,
+    "100": 0.8815
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 6,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5625,
+    "100": 0.877
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 0,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.561,
+    "100": 0.88
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 2,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.566,
+    "100": 0.8825
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.567,
+    "100": 0.8825
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 4,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.567,
+    "100": 0.88
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 0.25,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.555,
+    "100": 0.8715
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 0.5,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.565,
+    "100": 0.876
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 2,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5425,
+    "100": 0.8715
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 0.25
+    }
+   },
+   "recall": {
+    "10": 0.5565,
+    "100": 0.8795
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 0.5
+    }
+   },
+   "recall": {
+    "10": 0.564,
+    "100": 0.879
+   }
+  },
+  {
+   "params": {
+    "k1": 0.9,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.43,
+    "100": 0.7775
+   }
+  },
+  {
+   "params": {
+    "k1": 1.2,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.4545,
+    "100": 0.805
+   }
+  },
+  {
+   "params": {
+    "k1": 2.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.504,
+    "100": 0.844
+   }
+  },
+  {
+   "params": {
+    "k1": 3.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.539,
+    "100": 0.8675
+   }
+  },
+  {
+   "params": {
+    "k1": 4.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5525,
+    "100": 0.875
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 0.5,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.4655,
+    "100": 0.817
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 0.75,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5225,
+    "100": 0.8535
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 0.9,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5535,
+    "100": 0.875
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 1,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5205,
+    "100": 0.8655
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 2,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5525,
+    "100": 0.8765
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 3,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5625,
+    "100": 0.882
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 6,
+     "store": 3,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5625,
+    "100": 0.876
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 0,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.561,
+    "100": 0.88
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 1,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.565,
+    "100": 0.8815
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 2,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.566,
+    "100": 0.8825
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 4,
+     "features": 1,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.567,
+    "100": 0.88
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 0.25,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.555,
+    "100": 0.8715
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 0.5,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.565,
+    "100": 0.876
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 2,
+     "description": 1
+    }
+   },
+   "recall": {
+    "10": 0.5425,
+    "100": 0.8715
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 0.25
+    }
+   },
+   "recall": {
+    "10": 0.5565,
+    "100": 0.8795
+   }
+  },
+  {
+   "params": {
+    "k1": 6.0,
+    "b": 1.0,
+    "fw": {
+     "title": 4,
+     "store": 3,
+     "features": 1,
+     "description": 0.5
+    }
+   },
+   "recall": {
+    "10": 0.564,
+    "100": 0.879
+   }
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+GPU=Tesla T4  amp=torch.float16
+args={'name': 'bert', 'model': 'bert-base-uncased', 'prefix': 'none', 'neg': 'bm25', 'epochs': 3, 'batch': 32, 'hard': 3, 'lr': 2e-05, 'tau': 0.05, 'q_len': 128, 'd_len': 256, 'min_reviews': 3, 'no_grad_ckpt': False, 'enc_batch': 256, 'device': 'cuda', 'max_steps': 0}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4611.88it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+epoch 0 (pretrained) {1: 0.004, 10: 0.022, 100: 0.101}
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files:  25%|██▌       | 2/8 [00:00<00:00, 19.64it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 13.43it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 13.74it/s]
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+ep1 step 100/562 loss 2.7821 (2.96s/step, eta 23m)
+ep1 step 200/562 loss 1.4769 (2.96s/step, eta 18m)
+ep1 step 300/562 loss 1.3040 (2.96s/step, eta 13m)
+ep1 step 400/562 loss 1.2102 (2.96s/step, eta 8m)
+ep1 step 500/562 loss 1.1740 (2.96s/step, eta 3m)
+epoch 1 val {1: 0.146, 10: 0.428, 100: 0.8195}
+ep2 step 100/562 loss 0.9255 (2.96s/step, eta 23m)
+ep2 step 200/562 loss 0.9267 (2.96s/step, eta 18m)
+ep2 step 300/562 loss 0.8919 (2.96s/step, eta 13m)
+ep2 step 400/562 loss 0.9088 (2.96s/step, eta 8m)
+ep2 step 500/562 loss 0.9071 (2.96s/step, eta 3m)
+epoch 2 val {1: 0.1675, 10: 0.458, 100: 0.8515}
+ep3 step 100/562 loss 0.7308 (2.97s/step, eta 23m)
+ep3 step 200/562 loss 0.7430 (2.97s/step, eta 18m)
+ep3 step 300/562 loss 0.7275 (2.96s/step, eta 13m)
+ep3 step 400/562 loss 0.7508 (2.96s/step, eta 8m)
+ep3 step 500/562 loss 0.7409 (2.96s/step, eta 3m)
+epoch 3 val {1: 0.162, 10: 0.4665, 100: 0.854}
+best val R@10 = 0.4665
+final val {1: 0.162, 10: 0.4665, 50: 0.7555, 100: 0.854}
+proxy rot0 (3 reviews) {10: 0.397, 100: 0.776}
+proxy rot1 (3 reviews) {10: 0.3825, 100: 0.7735}
+proxy rot2 (3 reviews) {10: 0.3775, 100: 0.7695}
+done
