@@ -1,0 +1,7 @@
+# 실행 결과/캐시 (용량이 크고 코드로 다시 만들 수 있음). 폴더 자리만 남긴다.
+outputs/*
+!outputs/.gitkeep
+aws_upload.zip
+aws_results.tar.gz
+__pycache__/
+*.pyc
