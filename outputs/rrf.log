@@ -1,0 +1,19 @@
+lists=['bm25', 'bert', 'e5']  alphas=[0.149, 0.29, 0.495, 0.5]  metric=R@100
+  val single bm25 : R@10=0.5670 R@100=0.8825
+  val single bert : R@10=0.4665 R@100=0.8540
+  val single e5   : R@10=0.6485 R@100=0.9370
+일반 검증 최적: weights={'bm25': 0.3, 'bert': 0.2, 'e5': 0.5} k=30  {10: 0.698, 100: 0.9525}
+  proxy done for bm25 w=0.0
+  proxy done for bm25 w=0.25
+  proxy done for bm25 w=0.5
+  proxy done for bm25 w=1.0
+  proxy done for bm25 w=2.0
+  proxy done for bm25 w=4.0
+
+선택: bm25 확장 w=1.0, RRF weights={'bm25': 0.4, 'bert': 0.1, 'e5': 0.5}, k=60  (max regret 0.0028)
+  alpha=0.149: test-like R@10=0.5763 R@100=0.8849  (이 alpha 최적 R@100=0.8877)
+  alpha=0.290: test-like R@10=0.5847 R@100=0.8885  (이 alpha 최적 R@100=0.8898)
+  alpha=0.495: test-like R@10=0.5969 R@100=0.8939  (이 alpha 최적 R@100=0.8964)
+  alpha=0.500: test-like R@10=0.5972 R@100=0.8940  (이 alpha 최적 R@100=0.8966)
+  같은 weights/k 의 일반 검증: {10: 0.696, 100: 0.9485}
+saved C:\Users\한은결\Downloads\20262R0136DATA30400\outputs\submission_rrf.csv
