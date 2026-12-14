@@ -1,8 +1,9 @@
 """2단계 재정렬: RRF 후보 top-100 을 LightGBM LambdaRank 로 재정렬.
 
 검증 쿼리의 proxy(seen/unseen)로 학습하고 5-fold out-of-fold 로 평가한다.
-사용법: py src/ltr.py
+사용법: py src/ltr.py --alphas 0.55,0.6,0.65 --a_train 0.5
 """
+import argparse
 import csv
 import json
 import os
@@ -17,12 +18,16 @@ from common import CACHE, OUT, SEED, cached, clean, recall_at_k, set_seed, split
 from proxy import load_splits, proxy_inputs
 
 sys.stdout.reconfigure(encoding="utf-8")
-SUF = ""
+ap = argparse.ArgumentParser()
+ap.add_argument("--a_train", type=float, default=None, help="minimax 선택 대신 이 seen 비율로 최종 모델 학습")
+ap.add_argument("--alphas", default=None, help="평가할 alpha 목록 (예: 0.55,0.6,0.65). 기본은 alpha.json 범위")
+args = ap.parse_args()
+SUF = "" if args.a_train is None else f"_a{args.a_train}"
 T0 = time.time()
 log = lambda *a: print(f"[{time.time() - T0:6.0f}s]", *a, flush=True)
 
 N_FOLD = 5
-A_TRAIN = [0.29, 0.5]          # 학습 데이터의 seen 그룹 비율 후보 (0.5 = 전부 사용)
+A_TRAIN = [0.29, 0.5, 0.6, 0.7]   # 학습 데이터의 seen 그룹 비율 후보 (0.5 = 전부 사용)
 LGB_PARAMS = dict(objective="lambdarank", metric="ndcg", eval_at=[10], learning_rate=0.05,
                   num_leaves=63, min_data_in_leaf=50, feature_fraction=0.8, bagging_fraction=0.8,
                   bagging_freq=1, lambda_l2=1.0, lambdarank_truncation_level=30, seed=SEED,
@@ -193,11 +198,35 @@ def cat_feats(Pq, cand, item_cat, chunk=200):
     return dot, match
 
 
+def review_sim(Tq, q_rows, groups, cand):
+    """쿼리 리뷰와 후보 상품에 붙은 학습 리뷰의 TF-IDF 코사인 (중심 벡터, 리뷰별 최대의 평균)."""
+    from sklearn.preprocessing import normalize
+    Ic = normalize(expansion_matrix(T_REV, groups, D.n_docs))
+    Qc = normalize(select_rows(q_rows, Tq.shape[0]) @ Tq)
+    cen = np.zeros(cand.shape, np.float32)
+    mm = np.zeros(cand.shape, np.float32)
+    for q in range(len(cand)):
+        c = cand[q]
+        cen[q] = (Ic[c] @ Qc[q].T).toarray().ravel()
+        rows, owner = [], []
+        for j, d in enumerate(c.tolist()):
+            g = groups.get(d)
+            if g:
+                rows.extend(g)
+                owner.extend([j] * len(g))
+        if rows:
+            S = (Tq[q_rows[q]] @ T_REV[rows].T).toarray()
+            mx = np.zeros((len(c), len(q_rows[q])), np.float32)
+            np.maximum.at(mx, np.array(owner), S.T)
+            mm[q] = mx.mean(1)
+    return cen, mm
+
+
 FEAT_NAMES = None
 
 
 def features(D, P, cfg, *, Q, Qr, n_rev, cand, rrf_sc, lists, W_exp, W_noexp, W_field, item_known,
-             item_cat, Pq, qrev, R, tok):
+             item_cat, Pq, qrev, R, tok, Tq, groups):
     """한 조건(쿼리 집합 + 후보 + 확장 상태)의 (nq,100,F) 특징."""
     global FEAT_NAMES
     names, F = [], []
@@ -227,6 +256,10 @@ def features(D, P, cfg, *, Q, Qr, n_rev, cand, rrf_sc, lists, W_exp, W_noexp, W_
     F += [item_known[cand].astype(np.float32), dot, match, ITEM_TITLE_LEN[cand], ITEM_DESC_EMPTY[cand],
           np.full(cand.shape, n_rev, np.float32)]
 
+    cen, mm = review_sim(Tq, qrev, groups, cand)
+    names += ["rr_cen", "rr_meanmax"]
+    F += [cen, mm]
+
     X = np.concatenate([np.stack(F, axis=2), lex_feats(cand, qrev, tok["items"], R)], axis=2)
     names += LEX_NAMES
     FEAT_NAMES = names
@@ -241,8 +274,10 @@ cfg = json.load(open(os.path.join(OUT, "rrf_config.json")))
 P = json.load(open(os.path.join(OUT, "bm25_params.json"), encoding="utf-8"))["params"]
 A = json.load(open(os.path.join(OUT, "alpha.json")))
 alphas = sorted({round(A["alpha_min"], 3), round(A["alpha"], 3), round(A["alpha_max"], 3), 0.5})
+if args.alphas:
+    alphas = [float(x) for x in args.alphas.split(",")]
 bw, rw, rk_ = cfg["bm25_w"], cfg["weights"], cfg["k"]
-tag = "_".join(cfg["lists"]) + f"_w{bw}"
+tag = "_".join(cfg["lists"]) + f"_w{bw}_" + "_".join(map(str, rw)) + f"_k{rk_}_v2"   # 설정/특징 버전이 바뀌면 캐시 새로
 log(f"RRF 설정: lists={cfg['lists']} bm25_w={bw} weights={rw} k={rk_}  alphas={alphas}")
 
 tok = cached("ltr_tokens", lambda: build_tokens(D))
@@ -254,6 +289,10 @@ ITEM_DESC_EMPTY = np.array([not (c.get("description") or "").strip() for c in D.
 y_cat = C_GLOBAL["y"]
 
 W_noexp = build_weights(D.fields, P["fw"], P["k1"], P["b"])
+from sklearn.feature_extraction.text import TfidfTransformer
+_tt = TfidfTransformer(sublinear_tf=True).fit(D.rev_train)
+T_REV = _tt.transform(D.rev_train).tocsr()          # 학습 리뷰 TF-IDF
+T_TEST = _tt.transform(D.rev_test).tocsr()
 W_field = {f: build_weights(D.fields, {f: 1}, P["k1"], P["b"]) for f in ("title", "store", "features", "description")}
 load = lambda f: np.load(os.path.join(OUT, f))
 dense = [n for n in cfg["lists"] if n != "bm25"]
@@ -281,7 +320,7 @@ def proxy_part():
                                   exp=expansion_matrix(D.rev_train, groups, D.n_docs), exp_w=bw)
             X = features(D, P, cfg, Q=Q, Qr=Qr, n_rev=n_rev, cand=cand, rrf_sc=sc, lists=lists, W_exp=W_exp,
                          W_noexp=W_noexp, W_field=W_field, item_known=known, item_cat=item_cat, Pq=Pq,
-                         qrev=q_rows, R=tok["train"], tok=tok)
+                         qrev=q_rows, R=tok["train"], tok=tok, Tq=T_REV, groups=groups)
             Xs.append((X, cand))
             ys.append((cand == gold[:, None]).astype(np.float32))
             meta.append(np.stack([np.arange(len(gold)), np.full(len(gold), r), np.full(len(gold), ci)], 1))
@@ -310,7 +349,7 @@ def test_part():
     item_cat[D.train_gold] = y_cat
     X = features(D, P, cfg, Q=Q, Qr=Qr, n_rev=5, cand=cand, rrf_sc=sc, lists=lists, W_exp=W_exp,
                  W_noexp=W_noexp, W_field=W_field, item_known=known, item_cat=item_cat, Pq=Pq,
-                 qrev=q_rows, R=tok["test"], tok=tok)
+                 qrev=q_rows, R=tok["test"], tok=tok, Tq=T_TEST, groups=groups)
     return {"X": X, "cand": cand, "names": FEAT_NAMES}
 
 
@@ -342,11 +381,14 @@ fold_of = np.random.RandomState(SEED).permutation(len(gold)) % N_FOLD   # 검증
 
 
 def pick_groups(g, a_train, rng):
-    """unseen 그룹은 모두, seen 그룹은 a/(1-a) 비율로 샘플."""
+    """seen 비율이 a_train 이 되도록 샘플: a<0.5 면 seen 을 a/(1-a), a>0.5 면 unseen 을 (1-a)/a 비율로."""
     keep = Y[g].sum(1) > 0                                    # 정답 없는 그룹은 학습 신호 없음
+    seen = M[g, 2] == 0
+    u = rng.rand(len(g))
     if a_train < 0.5:
-        seen = M[g, 2] == 0
-        keep &= ~seen | (rng.rand(len(g)) < a_train / (1 - a_train))
+        keep &= ~seen | (u < a_train / (1 - a_train))
+    elif a_train > 0.5:
+        keep &= seen | (u < (1 - a_train) / a_train)
     return g[keep]
 
 
@@ -395,7 +437,7 @@ for a_train in A_TRAIN:
 
 best_at = {a: max(tl(v["res"], a) for v in runs.values()) for a in alphas}
 regret = {t: max(best_at[a] - tl(v["res"], a) for a in alphas) for t, v in runs.items()}
-a_sel = min(runs, key=lambda t: regret[t])
+a_sel = min(runs, key=lambda t: regret[t]) if args.a_train is None else args.a_train
 n_iter = int(np.mean(runs[a_sel]["iters"]) * 1.1)
 log(f"선택 a_train={a_sel} (max regret {regret[a_sel]:.4f}), 최종 라운드 {n_iter}")
 
