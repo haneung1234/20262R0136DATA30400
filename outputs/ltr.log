@@ -1,0 +1,14 @@
+[     4s] RRF 설정: lists=['bm25', 'bert', 'e5'] bm25_w=1.0 weights=[0.4, 0.1, 0.5] k=60  alphas=[0.149, 0.29, 0.495, 0.5]
+[     7s] 토큰 준비 완료
+[     8s] 카테고리 분류기 준비 완료
+[     9s] proxy 특징 (12000, 100, 35)
+[     9s] 리뷰->카테고리 분류 정확도(검증, 리뷰 5개): 0.7195
+[     9s] RRF 후보 순서 그대로: a=0.149: R@10=0.5763  a=0.29: R@10=0.5847  a=0.495: R@10=0.5969  a=0.5: R@10=0.5972  (seen 0.6268 / unseen 0.5675)
+[    43s] a_train=0.29: iters=[122, 28, 97, 81, 80]  seen R@10=0.5702 unseen R@10=0.6608  a=0.149: 0.6473  a=0.29: 0.6345  a=0.495: 0.6160  a=0.5: 0.6155
+[    84s] a_train=0.5: iters=[119, 104, 137, 21, 143]  seen R@10=0.6453 unseen R@10=0.5967  a=0.149: 0.6039  a=0.29: 0.6108  a=0.495: 0.6208  a=0.5: 0.6210
+[    84s] 선택 a_train=0.29 (max regret 0.0055), 최종 라운드 89
+[    87s] 특징 중요도(gain) 상위: rrf_score=0.407, rrf_rank=0.169, rank_e5=0.104, bm25_exp_rel=0.040, known=0.038, rank_bert=0.031, cat_dot=0.025, bm25_noexp_rel=0.023, rank_bm25=0.014, f_title=0.014, bm25_gain=0.013, rev_mean=0.012, rev_min=0.011, f_features=0.011, rev_max=0.011
+[   140s] rrf_test_top100 과 후보 일치율: 1.0000
+[   400s] test 특징 (19858, 100, 35)
+테스트 top-1 중 학습 아이템 비율: 0.370 (RRF: 0.543)
+[   401s] saved C:\Users\한은결\Downloads\20262R0136DATA30400\outputs\submission_ltr.csv
