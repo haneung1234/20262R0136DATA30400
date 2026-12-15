@@ -1,7 +1,7 @@
 """2단계 재정렬: RRF 후보 top-100 을 LightGBM LambdaRank 로 재정렬.
 
 검증 쿼리의 proxy(seen/unseen)로 학습하고 5-fold out-of-fold 로 평가한다.
-사용법: py src/ltr.py --alphas 0.55,0.6,0.65 --a_train 0.5
+사용법: py src/ltr.py --alphas 0.55,0.6,0.65 --a_train 0.5 --suffix v5
 """
 import argparse
 import csv
@@ -21,8 +21,9 @@ sys.stdout.reconfigure(encoding="utf-8")
 ap = argparse.ArgumentParser()
 ap.add_argument("--a_train", type=float, default=None, help="minimax 선택 대신 이 seen 비율로 최종 모델 학습")
 ap.add_argument("--alphas", default=None, help="평가할 alpha 목록 (예: 0.55,0.6,0.65). 기본은 alpha.json 범위")
+ap.add_argument("--suffix", default="", help="출력 파일 이름에 붙일 이름 (덮어쓰기 방지)")
 args = ap.parse_args()
-SUF = "" if args.a_train is None else f"_a{args.a_train}"
+SUF = (f"_{args.suffix}" if args.suffix else "") + ("" if args.a_train is None else f"_a{args.a_train}")
 T0 = time.time()
 log = lambda *a: print(f"[{time.time() - T0:6.0f}s]", *a, flush=True)
 
@@ -222,11 +223,91 @@ def review_sim(Tq, q_rows, groups, cand):
     return cen, mm
 
 
+YEAR_MS = 1000 * 3600 * 24 * 365.25
+META_KEYS = ("t", "rating", "helpful", "verified", "length")
+
+
+def review_meta(instances):
+    """리뷰 행 순서(i*5+j)대로 메타데이터 배열."""
+    rs = [r for x in instances for r in x["reviews"]]
+    return {"t": np.array([r["timestamp"] / YEAR_MS for r in rs]),
+            "rating": np.array([r["rating"] for r in rs], float),
+            "helpful": np.log1p(np.array([r["helpful_vote"] for r in rs], float)),
+            "verified": np.array([float(r["verified_purchase"]) for r in rs]),
+            "length": np.log1p(np.array([len(r["text"]) for r in rs], float))}
+
+
+def item_meta(groups, n_docs, width=5):
+    """상품마다 붙은 학습 리뷰의 메타데이터 (n_docs, width), 없으면 NaN."""
+    out = {k: np.full((n_docs, width), np.nan, np.float32) for k in META_KEYS}
+    for d, g in groups.items():
+        for k in META_KEYS:
+            out[k][d, :len(g)] = META_TRAIN[k][g]
+    return out
+
+
+DAY = 1 / 365.25
+META_NAMES = [
+    "gap_min_logd", "gap_nearest_logd", "near_90d_frac", "near_1y_frac", "span_overlap", "span_logratio",
+    "cat_time_gap",
+    "rating_hist_l1", "rating_std_diff", "low_star_diff",
+    "helpful_max_diff", "verified_agree", "length_logratio",
+    "q_span_logd", "q_rating_std", "q_verified_share"]
+
+
+def meta_feats(Mq, q_rows, IM, cand, cand_cat, chunk=1000):
+    """쿼리 리뷰와 후보 상품에 붙은 학습 리뷰의 메타데이터 비교 (학습 리뷰가 없으면 NaN)."""
+    import warnings
+    q = {k: np.array([Mq[k][r] for r in q_rows], np.float32) for k in META_KEYS}
+    out = np.empty(cand.shape + (len(META_NAMES),), np.float32)
+    rep = lambda v, n: np.repeat(v[:, None], n, axis=1)
+    with np.errstate(all="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for s in range(0, len(cand), chunk):
+            c = cand[s:s + chunk]
+            K = c.shape[1]
+            I = {k: IM[k][c] for k in META_KEYS}
+            has = ~np.isnan(I["t"][:, :, :1])[..., 0]                                # 학습 리뷰가 있는 후보
+            tq = q["t"][s:s + chunk]
+            gap = np.abs(tq[:, None, :, None] - I["t"][:, :, None, :])
+            nearest = np.nanmin(gap, axis=3)                                          # 쿼리 리뷰별 최근접
+            logd = lambda y: np.log1p(y / DAY)
+            qlo, qhi = tq.min(1)[:, None], tq.max(1)[:, None]
+            ilo, ihi = np.nanmin(I["t"], 2), np.nanmax(I["t"], 2)
+            pad = 30 * DAY
+            inter = np.clip(np.minimum(qhi, ihi) - np.maximum(qlo, ilo) + 2 * pad, 0, None)
+            union = np.maximum(qhi, ihi) - np.minimum(qlo, ilo) + 2 * pad
+            cat_gap = np.abs(np.median(tq, 1)[:, None] - CAT_TMED[cand_cat[s:s + chunk]])
+
+            def hist(r):
+                return np.stack([np.nanmean(np.where(np.isnan(r), np.nan, r == v), -1) for v in range(1, 6)], -1)
+            hq = hist(q["rating"][s:s + chunk])[:, None, :]
+            hi = hist(I["rating"])
+            vq = q["verified"][s:s + chunk]
+            agree = np.nanmean(np.where(np.isnan(I["verified"][:, :, None, :]), np.nan,
+                                        vq[:, None, :, None] == I["verified"][:, :, None, :]), axis=(2, 3))
+            F = [logd(np.nanmin(nearest, 2)), np.mean(logd(nearest), 2),
+                 np.mean(nearest <= 90 * DAY, 2), np.mean(nearest <= 1.0, 2),
+                 inter / union, np.log1p((qhi - qlo) / DAY) - np.log1p((ihi - ilo) / DAY),
+                 cat_gap,
+                 np.abs(hq - hi).sum(-1), np.abs(q["rating"][s:s + chunk].std(1)[:, None] - np.nanstd(I["rating"], 2)),
+                 np.abs((q["rating"][s:s + chunk] <= 3).mean(1)[:, None] - np.nanmean(np.where(
+                     np.isnan(I["rating"]), np.nan, I["rating"] <= 3), 2)),
+                 np.abs(q["helpful"][s:s + chunk].max(1)[:, None] - np.nanmax(I["helpful"], 2)),
+                 agree,
+                 q["length"][s:s + chunk].mean(1)[:, None] - np.nanmean(I["length"], 2),
+                 rep(np.log1p((tq.max(1) - tq.min(1)) / DAY), K), rep(q["rating"][s:s + chunk].std(1), K),
+                 rep(vq.mean(1), K)]
+            F = [np.where(has, f, np.nan) if i not in (6, 13, 14, 15) else f for i, f in enumerate(F)]
+            out[s:s + chunk] = np.stack(F, axis=2)
+    return out
+
+
 FEAT_NAMES = None
 
 
 def features(D, P, cfg, *, Q, Qr, n_rev, cand, rrf_sc, lists, W_exp, W_noexp, W_field, item_known,
-             item_cat, Pq, qrev, R, tok, Tq, groups):
+             item_cat, Pq, qrev, R, tok, Tq, groups, Mq):
     """한 조건(쿼리 집합 + 후보 + 확장 상태)의 (nq,100,F) 특징."""
     global FEAT_NAMES
     names, F = [], []
@@ -260,8 +341,10 @@ def features(D, P, cfg, *, Q, Qr, n_rev, cand, rrf_sc, lists, W_exp, W_noexp, W_
     names += ["rr_cen", "rr_meanmax"]
     F += [cen, mm]
 
-    X = np.concatenate([np.stack(F, axis=2), lex_feats(cand, qrev, tok["items"], R)], axis=2)
-    names += LEX_NAMES
+    X = np.concatenate([np.stack(F, axis=2), lex_feats(cand, qrev, tok["items"], R),
+                        meta_feats(Mq, qrev, item_meta(groups, D.n_docs), cand,
+                                   np.where(item_cat[cand] >= 0, item_cat[cand], ITEM_PRED_CAT[cand]))], axis=2)
+    names += LEX_NAMES + META_NAMES
     FEAT_NAMES = names
     return X.astype(np.float32)
 
@@ -277,13 +360,19 @@ alphas = sorted({round(A["alpha_min"], 3), round(A["alpha"], 3), round(A["alpha_
 if args.alphas:
     alphas = [float(x) for x in args.alphas.split(",")]
 bw, rw, rk_ = cfg["bm25_w"], cfg["weights"], cfg["k"]
-tag = "_".join(cfg["lists"]) + f"_w{bw}_" + "_".join(map(str, rw)) + f"_k{rk_}_v2"   # 설정/특징 버전이 바뀌면 캐시 새로
+tag = "_".join(cfg["lists"]) + f"_w{bw}_" + "_".join(map(str, rw)) + f"_k{rk_}_v4"   # 설정/특징 버전이 바뀌면 캐시 새로
 log(f"RRF 설정: lists={cfg['lists']} bm25_w={bw} weights={rw} k={rk_}  alphas={alphas}")
 
 tok = cached("ltr_tokens", lambda: build_tokens(D))
 log("토큰 준비 완료")
 C_GLOBAL = cached(f"ltr_category_{len(tr_idx)}", lambda: build_category(D, tr_idx))
 log("카테고리 분류기 준비 완료")
+META_TRAIN, META_TEST = review_meta(D.train), review_meta(D.test)
+ITEM_PRED_CAT = C_GLOBAL["P_item"].argmax(1)
+_cat_t = {}
+for i in tr_idx:                                   # 카테고리별 리뷰 시점 중앙값 (학습부 리뷰만)
+    _cat_t.setdefault(int(C_GLOBAL["y"][i]), []).extend(META_TRAIN["t"][i * 5:i * 5 + 5])
+CAT_TMED = np.array([np.median(_cat_t.get(k, [np.nan])) for k in range(len(C_GLOBAL["cats"]))], np.float32)
 ITEM_TITLE_LEN = np.array([len(t) for t in tok["items"]["title"]], np.float32)
 ITEM_DESC_EMPTY = np.array([not (c.get("description") or "").strip() for c in D.catalog], np.float32)
 y_cat = C_GLOBAL["y"]
@@ -320,7 +409,7 @@ def proxy_part():
                                   exp=expansion_matrix(D.rev_train, groups, D.n_docs), exp_w=bw)
             X = features(D, P, cfg, Q=Q, Qr=Qr, n_rev=n_rev, cand=cand, rrf_sc=sc, lists=lists, W_exp=W_exp,
                          W_noexp=W_noexp, W_field=W_field, item_known=known, item_cat=item_cat, Pq=Pq,
-                         qrev=q_rows, R=tok["train"], tok=tok, Tq=T_REV, groups=groups)
+                         qrev=q_rows, R=tok["train"], tok=tok, Tq=T_REV, groups=groups, Mq=META_TRAIN)
             Xs.append((X, cand))
             ys.append((cand == gold[:, None]).astype(np.float32))
             meta.append(np.stack([np.arange(len(gold)), np.full(len(gold), r), np.full(len(gold), ci)], 1))
@@ -349,7 +438,7 @@ def test_part():
     item_cat[D.train_gold] = y_cat
     X = features(D, P, cfg, Q=Q, Qr=Qr, n_rev=5, cand=cand, rrf_sc=sc, lists=lists, W_exp=W_exp,
                  W_noexp=W_noexp, W_field=W_field, item_known=known, item_cat=item_cat, Pq=Pq,
-                 qrev=q_rows, R=tok["test"], tok=tok, Tq=T_TEST, groups=groups)
+                 qrev=q_rows, R=tok["test"], tok=tok, Tq=T_TEST, groups=groups, Mq=META_TEST)
     return {"X": X, "cand": cand, "names": FEAT_NAMES}
 
 
