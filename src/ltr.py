@@ -455,6 +455,100 @@ def npz_cached(name, fn):
 PX = npz_cached(f"ltr_proxy_{tag}", proxy_part)
 
 
+# 스토어/카테고리 단위 리뷰 시점 분포 (후보 자신의 리뷰는 제외, leave-one-out)
+N_BINS = 300                                        # 2000~2024 월 단위
+STORE_ID = np.unique([c.get("store") or "" for c in D.catalog], return_inverse=True)[1]
+N_STORE = STORE_ID.max() + 1
+N_CAT = len(C_GLOBAL["cats"])
+TPOOL_NAMES = ["store_items_log", "store_frac_3m", "store_frac_1y", "store_tgap",
+               "cat_frac_3m", "cat_frac_1y", "store_minus_cat_1y"]
+
+
+def tbin(t):
+    return np.clip(np.floor((np.asarray(t) - 30.0) * 12), 0, N_BINS - 1).astype(np.int64)
+
+
+def time_pools(groups, item_cat):
+    Hs = np.zeros((N_STORE, N_BINS), np.float32)
+    Hc = np.zeros((N_CAT, N_BINS), np.float32)
+    n_items = np.zeros(N_STORE, np.float32)
+    t_sum = np.zeros(N_STORE)
+    for d, g in groups.items():
+        t = META_TRAIN["t"][g]
+        b = tbin(t)
+        np.add.at(Hs[STORE_ID[d]], b, 1)
+        np.add.at(Hc[item_cat[d]], b, 1)
+        n_items[STORE_ID[d]] += 1
+        t_sum[STORE_ID[d]] += t.sum()
+    cum = lambda H: np.concatenate([np.zeros((len(H), 1), np.float32), np.cumsum(H, 1)], 1)
+    return cum(Hs), cum(Hc), n_items, t_sum
+
+
+def tpool_feats(Mq, q_rows, groups, item_cat, cand, chunk=1000):
+    CHs, CHc, n_items, t_sum = time_pools(groups, item_cat)
+    IMt = item_meta(groups, D.n_docs)["t"]
+    qt = np.array([Mq["t"][r] for r in q_rows])
+    qb = tbin(qt)
+    ccat = np.where(item_cat >= 0, item_cat, ITEM_PRED_CAT)
+    out = np.empty(cand.shape + (len(TPOOL_NAMES),), np.float32)
+    with np.errstate(all="ignore"):
+        for s0 in range(0, len(cand), chunk):
+            c = cand[s0:s0 + chunk]
+            st, ct = STORE_ID[c], ccat[c]
+            ot = IMt[c]                                                          # 후보 자신의 리뷰
+            has = ~np.isnan(ot)
+            ob = np.where(has, tbin(np.nan_to_num(ot)), -10 ** 6)
+            own_n = has.sum(2)
+            b = qb[s0:s0 + chunk]
+
+            def frac(CH, pool, w):
+                lo, hi = np.clip(b - w, 0, N_BINS - 1), np.clip(b + w, 0, N_BINS - 1)
+                inw = CH[pool[..., None], hi[:, None, :] + 1] - CH[pool[..., None], lo[:, None, :]]
+                own = (np.abs(ob[:, :, None, :] - b[:, None, :, None]) <= w).sum(3)
+                tot = CH[pool, -1] - own_n
+                return np.where(tot > 0, (inw - own).mean(2) / tot, np.nan)
+
+            s3, s12 = frac(CHs, st, 3), frac(CHs, st, 12)
+            c3, c12 = frac(CHc, ct, 3), frac(CHc, ct, 12)
+            tot_s = CHs[st, -1] - own_n
+            mean_s = np.where(tot_s > 0, (t_sum[st] - np.nansum(ot, 2)) / np.maximum(tot_s, 1), np.nan)
+            out[s0:s0 + chunk] = np.stack([
+                np.log1p(n_items[st] - (own_n > 0)), s3, s12,
+                np.abs(np.median(qt[s0:s0 + chunk], 1)[:, None] - mean_s), c3, c12, s12 - c12], axis=2)
+    return out
+
+
+def proxy_tpool():
+    outs = []
+    for r, rot in enumerate(splits):
+        q_rows, unseen, seen = proxy_inputs(D, rot)
+        for ci, (cond, groups) in enumerate((("seen", seen), ("unseen", unseen))):
+            item_cat = np.full(D.n_docs, -1)
+            idx = [i for i in range(len(D.train)) if int(D.train_gold[i]) in groups]
+            item_cat[D.train_gold[idx]] = y_cat[idx]
+            blk = (PX["meta"][:, 1] == r) & (PX["meta"][:, 2] == ci)
+            outs.append(tpool_feats(META_TRAIN, q_rows, groups, item_cat, PX["cand"][blk]))
+            log(f"tpool proxy rot{r} {cond}")
+    return {"X": np.concatenate(outs)}
+
+
+def test_tpool():
+    q_rows = [[i * 5 + j for j in range(5)] for i in range(len(D.test))]
+    groups = {int(D.train_gold[i]): [i * 5 + j for j in range(5)] for i in range(len(D.train))}
+    item_cat = np.full(D.n_docs, -1)
+    item_cat[D.train_gold] = y_cat
+    return {"X": tpool_feats(META_TEST, q_rows, groups, item_cat, TX["cand"])}
+
+
+def add_tpool(Z, name, fn):
+    E = npz_cached(name, fn)["X"]
+    Z["X"] = np.concatenate([Z["X"], E], axis=2)
+    Z["names"] = list(Z["names"]) + TPOOL_NAMES
+    return Z
+
+
+PX = add_tpool(PX, f"ltr_proxy_{tag}_tpool", proxy_tpool)
+
 log(f"proxy 특징 {PX['X'].shape}")
 
 # 쿼리 카테고리 분류기 자체 정확도 (참고)
@@ -539,6 +633,7 @@ with open(os.path.join(OUT, f"ltr_model{SUF}.txt"), "w", encoding="utf-8") as f:
     f.write(final.model_to_string())
 
 TX = npz_cached(f"ltr_test_{tag}", test_part)
+TX = add_tpool(TX, f"ltr_test_{tag}_tpool", test_tpool)
 log(f"test 특징 {TX['X'].shape}")
 assert TX["names"] == NAMES
 St = final.predict(TX["X"].reshape(-1, nf)).reshape(-1, K)

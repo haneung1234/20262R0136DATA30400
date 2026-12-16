@@ -1,0 +1,21 @@
+[    21s] RRF 설정: lists=['bm25', 'bert', 'e5'] bm25_w=2.0 weights=[0.4, 0.2, 0.4] k=100  alphas=[0.55, 0.6, 0.65]
+[    30s] 토큰 준비 완료
+[    35s] 카테고리 분류기 준비 완료
+[    42s] tpool proxy rot0 seen
+[    43s] tpool proxy rot0 unseen
+[    45s] tpool proxy rot1 seen
+[    47s] tpool proxy rot1 unseen
+[    49s] tpool proxy rot2 seen
+[    51s] tpool proxy rot2 unseen
+[    52s] proxy 특징 (12000, 100, 60)
+[    52s] 리뷰->카테고리 분류 정확도(검증, 리뷰 5개): 0.7195
+[    53s] RRF 후보 순서 그대로: a=0.55: R@10=0.5937  a=0.6: R@10=0.5981  a=0.65: R@10=0.6026  (seen 0.6337 / unseen 0.5448)
+[   135s] a_train=0.29: iters=[133, 135, 179, 124, 177]  seen R@10=0.7238 unseen R@10=0.6878  a=0.55: 0.7076  a=0.6: 0.7094  a=0.65: 0.7112
+[   229s] a_train=0.5: iters=[140, 191, 174, 200, 140]  seen R@10=0.7928 unseen R@10=0.6575  a=0.55: 0.7319  a=0.6: 0.7387  a=0.65: 0.7455
+[   325s] a_train=0.6: iters=[137, 186, 218, 306, 197]  seen R@10=0.8095 unseen R@10=0.6420  a=0.55: 0.7341  a=0.6: 0.7425  a=0.65: 0.7509
+[   407s] a_train=0.7: iters=[184, 273, 283, 162, 263]  seen R@10=0.8227 unseen R@10=0.6157  a=0.55: 0.7295  a=0.6: 0.7399  a=0.65: 0.7502
+[   407s] 선택 a_train=0.5 (max regret 0.0054), 최종 라운드 185
+[   421s] 특징 중요도(gain) 상위: rrf_rank=0.266, rrf_score=0.150, rank_e5=0.120, span_overlap=0.052, gap_nearest_logd=0.045, bm25_exp_rel=0.040, gap_min_logd=0.035, helpful_max_diff=0.029, rank_bm25=0.023, cat_dot=0.016, rank_bert=0.015, bm25_noexp_rel=0.015, store_minus_cat_1y=0.011, store_tgap=0.011, cat_time_gap=0.008
+[   426s] test 특징 (19858, 100, 60)
+테스트 top-1 중 학습 아이템 비율: 0.708 (RRF: 0.596)
+[   431s] saved C:\Users\한은결\Downloads\20262R0136DATA30400\outputs\submission_ltr_v5_a0.5.csv
