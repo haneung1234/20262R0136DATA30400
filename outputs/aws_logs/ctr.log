@@ -1,0 +1,30 @@
+GPU=NVIDIA L4  amp=torch.bfloat16
+args={'name': 'ctr', 'model': 'facebook/contriever-msmarco', 'prefix': 'none', 'neg': 'bm25,bert', 'epochs': 3, 'batch': 32, 'hard': 3, 'lr': 2e-05, 'tau': 0.05, 'q_len': 128, 'd_len': 256, 'min_reviews': 3, 'no_grad_ckpt': False, 'enc_batch': 512, 'device': 'cuda', 'no_epoch_eval': False, 'max_steps': 0}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 28221.07it/s]
+epoch 0 (pretrained) {1: 0.128, 10: 0.376, 100: 0.752}
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+ep1 step 100/562 loss 1.4782 (1.53s/step, eta 12m)
+ep1 step 200/562 loss 1.1144 (1.53s/step, eta 9m)
+ep1 step 300/562 loss 1.0532 (1.53s/step, eta 7m)
+ep1 step 400/562 loss 0.9863 (1.53s/step, eta 4m)
+ep1 step 500/562 loss 0.9586 (1.53s/step, eta 2m)
+epoch 1 val {1: 0.292, 10: 0.6195, 100: 0.925}
+ep2 step 100/562 loss 0.7749 (1.52s/step, eta 12m)
+ep2 step 200/562 loss 0.7735 (1.53s/step, eta 9m)
+ep2 step 300/562 loss 0.7878 (1.53s/step, eta 7m)
+ep2 step 400/562 loss 0.7809 (1.53s/step, eta 4m)
+ep2 step 500/562 loss 0.7777 (1.53s/step, eta 2m)
+epoch 2 val {1: 0.313, 10: 0.652, 100: 0.935}
+ep3 step 100/562 loss 0.6510 (1.52s/step, eta 12m)
+ep3 step 200/562 loss 0.6703 (1.53s/step, eta 9m)
+ep3 step 300/562 loss 0.6320 (1.53s/step, eta 7m)
+ep3 step 400/562 loss 0.6527 (1.53s/step, eta 4m)
+ep3 step 500/562 loss 0.6259 (1.53s/step, eta 2m)
+epoch 3 val {1: 0.319, 10: 0.6505, 100: 0.931}
+best val R@10 = 0.6520
+final val {1: 0.313, 10: 0.652, 50: 0.871, 100: 0.935}
+proxy rot0 (3 reviews) {10: 0.5475, 100: 0.8755}
+proxy rot1 (3 reviews) {10: 0.556, 100: 0.8845}
+proxy rot2 (3 reviews) {10: 0.5535, 100: 0.874}
+done

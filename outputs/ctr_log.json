@@ -1,0 +1,61 @@
+{
+ "args": {
+  "name": "ctr",
+  "model": "facebook/contriever-msmarco",
+  "prefix": "none",
+  "neg": "bm25,bert",
+  "epochs": 3,
+  "batch": 32,
+  "hard": 3,
+  "lr": 2e-05,
+  "tau": 0.05,
+  "q_len": 128,
+  "d_len": 256,
+  "min_reviews": 3,
+  "no_grad_ckpt": false,
+  "enc_batch": 512,
+  "device": "cuda",
+  "no_epoch_eval": false,
+  "max_steps": 0
+ },
+ "epochs": [
+  {
+   "epoch": 0,
+   "val": {
+    "1": 0.128,
+    "10": 0.376,
+    "100": 0.752
+   }
+  },
+  {
+   "epoch": 1,
+   "val": {
+    "1": 0.292,
+    "10": 0.6195,
+    "100": 0.925
+   }
+  },
+  {
+   "epoch": 2,
+   "val": {
+    "1": 0.313,
+    "10": 0.652,
+    "100": 0.935
+   }
+  },
+  {
+   "epoch": 3,
+   "val": {
+    "1": 0.319,
+    "10": 0.6505,
+    "100": 0.931
+   }
+  }
+ ],
+ "final_val": {
+  "1": 0.313,
+  "10": 0.652,
+  "50": 0.871,
+  "100": 0.935
+ }
+}

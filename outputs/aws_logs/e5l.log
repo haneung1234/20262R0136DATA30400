@@ -1,0 +1,22 @@
+GPU=NVIDIA L4  amp=torch.bfloat16
+args={'name': 'e5l', 'model': 'intfloat/e5-large', 'prefix': 'e5', 'neg': 'bm25,bert', 'epochs': 2, 'batch': 32, 'hard': 3, 'lr': 2e-05, 'tau': 0.05, 'q_len': 128, 'd_len': 256, 'min_reviews': 3, 'no_grad_ckpt': False, 'enc_batch': 256, 'device': 'cuda', 'no_epoch_eval': True, 'max_steps': 0}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 5843.96it/s]
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+ep1 step 100/562 loss 1.9629 (4.59s/step, eta 35m)
+ep1 step 200/562 loss 1.0653 (4.59s/step, eta 28m)
+ep1 step 300/562 loss 0.9640 (4.59s/step, eta 20m)
+ep1 step 400/562 loss 0.8986 (4.59s/step, eta 12m)
+ep1 step 500/562 loss 0.8670 (4.58s/step, eta 5m)
+epoch 1 done
+ep2 step 100/562 loss 0.6532 (4.63s/step, eta 36m)
+ep2 step 200/562 loss 0.6615 (4.63s/step, eta 28m)
+ep2 step 300/562 loss 0.6654 (4.62s/step, eta 20m)
+ep2 step 400/562 loss 0.6604 (4.61s/step, eta 12m)
+ep2 step 500/562 loss 0.6460 (4.60s/step, eta 5m)
+epoch 2 done
+final val {1: 0.333, 10: 0.6755, 50: 0.8915, 100: 0.944}
+proxy rot0 (3 reviews) {10: 0.566, 100: 0.884}
+proxy rot1 (3 reviews) {10: 0.575, 100: 0.887}
+proxy rot2 (3 reviews) {10: 0.5785, 100: 0.882}
+done

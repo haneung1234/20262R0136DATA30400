@@ -1,0 +1,8 @@
+lists=['bm25', 'bert', 'e5', 'e5l', 'ctr'] bm25_w=4.0 weights=[0.2, 0.2, 0.0, 0.4, 0.2] k=10
+proxy rot0 seen done
+proxy rot0 unseen done
+proxy rot1 seen done
+proxy rot1 unseen done
+proxy rot2 seen done
+proxy rot2 unseen done
+saved /home/ec2-user/SageMaker/proj/outputs/cands_bm25_bert_e5_e5l_ctr_w4.0_0.2_0.2_0.0_0.4_0.2_k10.npz

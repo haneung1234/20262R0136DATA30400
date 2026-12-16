@@ -1,0 +1,28 @@
+{
+ "args": {
+  "name": "e5l",
+  "model": "intfloat/e5-large",
+  "prefix": "e5",
+  "neg": "bm25,bert",
+  "epochs": 2,
+  "batch": 32,
+  "hard": 3,
+  "lr": 2e-05,
+  "tau": 0.05,
+  "q_len": 128,
+  "d_len": 256,
+  "min_reviews": 3,
+  "no_grad_ckpt": false,
+  "enc_batch": 256,
+  "device": "cuda",
+  "no_epoch_eval": true,
+  "max_steps": 0
+ },
+ "epochs": [],
+ "final_val": {
+  "1": 0.333,
+  "10": 0.6755,
+  "50": 0.8915,
+  "100": 0.944
+ }
+}

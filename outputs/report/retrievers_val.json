@@ -1,0 +1,27 @@
+[
+ {
+  "method": "BM25 (필드 가중)",
+  "val_R@10": 0.567,
+  "val_R@100": 0.8825
+ },
+ {
+  "method": "BERT-base bi-encoder",
+  "val_R@10": 0.4665,
+  "val_R@100": 0.854
+ },
+ {
+  "method": "e5-base v1",
+  "val_R@10": 0.6485,
+  "val_R@100": 0.937
+ },
+ {
+  "method": "e5-large v1",
+  "val_R@10": 0.6755,
+  "val_R@100": 0.944
+ },
+ {
+  "method": "Contriever-msmarco",
+  "val_R@10": 0.652,
+  "val_R@100": 0.935
+ }
+]

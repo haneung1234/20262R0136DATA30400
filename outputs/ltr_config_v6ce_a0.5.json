@@ -1,0 +1,302 @@
+{
+ "rrf": {
+  "lists": [
+   "bm25",
+   "bert",
+   "e5",
+   "e5l",
+   "ctr"
+  ],
+  "bm25_w": 4.0,
+  "weights": [
+   0.2,
+   0.2,
+   0.0,
+   0.4,
+   0.2
+  ],
+  "k": 10,
+  "max_regret": 0.0,
+  "test_like": {
+   "0.55": {
+    "10": 0.625175,
+    "100": 0.9106083333333332
+   },
+   "0.6": {
+    "10": 0.6274333333333334,
+    "100": 0.9121333333333332
+   },
+   "0.65": {
+    "10": 0.6296916666666668,
+    "100": 0.9136583333333332
+   }
+  },
+  "val": {
+   "10": 0.7185,
+   "100": 0.9555
+  }
+ },
+ "a_train": 0.5,
+ "n_iter": 166,
+ "params": {
+  "objective": "lambdarank",
+  "metric": "ndcg",
+  "eval_at": [
+   10
+  ],
+  "learning_rate": 0.05,
+  "num_leaves": 63,
+  "min_data_in_leaf": 50,
+  "feature_fraction": 0.8,
+  "bagging_fraction": 0.8,
+  "bagging_freq": 1,
+  "lambda_l2": 1.0,
+  "lambdarank_truncation_level": 30,
+  "seed": 42,
+  "deterministic": true,
+  "force_row_wise": true,
+  "verbose": -1
+ },
+ "features": [
+  "rank_bm25",
+  "rank_bert",
+  "rank_e5",
+  "rank_e5l",
+  "rank_ctr",
+  "rrf_score",
+  "rrf_rank",
+  "bm25_exp",
+  "bm25_noexp",
+  "bm25_gain",
+  "bm25_exp_rel",
+  "bm25_noexp_rel",
+  "f_title",
+  "f_store",
+  "f_features",
+  "f_description",
+  "rev_max",
+  "rev_mean",
+  "rev_min",
+  "rev_top10_frac",
+  "known",
+  "cat_dot",
+  "cat_match",
+  "title_len",
+  "desc_empty",
+  "n_rev",
+  "rr_cen",
+  "rr_meanmax",
+  "title_cov",
+  "title_hit",
+  "title_cov_maxrev",
+  "store_cov",
+  "bi_rev_frac",
+  "bi_max",
+  "bi_sum",
+  "tbi_rev_frac",
+  "model_hit",
+  "model_rev_frac",
+  "num_hit",
+  "gap_min_logd",
+  "gap_nearest_logd",
+  "near_90d_frac",
+  "near_1y_frac",
+  "span_overlap",
+  "span_logratio",
+  "cat_time_gap",
+  "rating_hist_l1",
+  "rating_std_diff",
+  "low_star_diff",
+  "helpful_max_diff",
+  "verified_agree",
+  "length_logratio",
+  "q_span_logd",
+  "q_rating_std",
+  "q_verified_share",
+  "store_items_log",
+  "store_frac_3m",
+  "store_frac_1y",
+  "store_tgap",
+  "cat_frac_3m",
+  "cat_frac_1y",
+  "store_minus_cat_1y",
+  "ce_max",
+  "ce_mean",
+  "ce_top2",
+  "ce_mean_z",
+  "ce_mean_rank",
+  "ce_max_rank"
+ ],
+ "baseline": {
+  "seen": {
+   "1": 0.30116666666666664,
+   "10": 0.6455000000000001
+  },
+  "unseen": {
+   "1": 0.2635,
+   "10": 0.6003333333333334
+  }
+ },
+ "runs": {
+  "0.29": {
+   "res": {
+    "seen": {
+     "1": 0.4036666666666667,
+     "10": 0.7486666666666667
+    },
+    "unseen": {
+     "1": 0.3565,
+     "10": 0.7094999999999999
+    }
+   },
+   "iters": [
+    116,
+    112,
+    195,
+    125,
+    124
+   ]
+  },
+  "0.5": {
+   "res": {
+    "seen": {
+     "1": 0.501,
+     "10": 0.8133333333333334
+    },
+    "unseen": {
+     "1": 0.32133333333333336,
+     "10": 0.6758333333333333
+    }
+   },
+   "iters": [
+    149,
+    144,
+    180,
+    142,
+    143
+   ]
+  },
+  "0.6": {
+   "res": {
+    "seen": {
+     "1": 0.5299999999999999,
+     "10": 0.826
+    },
+    "unseen": {
+     "1": 0.29983333333333334,
+     "10": 0.657
+    }
+   },
+   "iters": [
+    135,
+    276,
+    129,
+    137,
+    162
+   ]
+  },
+  "0.7": {
+   "res": {
+    "seen": {
+     "1": 0.5536666666666666,
+     "10": 0.8414999999999999
+    },
+    "unseen": {
+     "1": 0.27416666666666667,
+     "10": 0.6309999999999999
+    }
+   },
+   "iters": [
+    145,
+    159,
+    141,
+    134,
+    124
+   ]
+  }
+ },
+ "test_like": {
+  "0.55": {
+   "ltr": 0.7514583333333333,
+   "rrf": 0.625175
+  },
+  "0.6": {
+   "ltr": 0.7583333333333333,
+   "rrf": 0.6274333333333334
+  },
+  "0.65": {
+   "ltr": 0.7652083333333334,
+   "rrf": 0.6296916666666668
+  }
+ },
+ "importance": {
+  "rrf_score": 305621.9375305176,
+  "rrf_rank": 151394.28966522217,
+  "span_overlap": 40456.746644973755,
+  "rank_e5": 40212.498250961304,
+  "gap_nearest_logd": 40104.87997627258,
+  "gap_min_logd": 36039.32787704468,
+  "bm25_exp_rel": 27258.71837425232,
+  "helpful_max_diff": 21393.588996887207,
+  "bm25_noexp_rel": 19897.498591423035,
+  "ce_max_rank": 14134.413983345032,
+  "ce_mean_z": 12133.656560897827,
+  "rank_e5l": 11508.535654067993,
+  "cat_dot": 10932.98646068573,
+  "store_minus_cat_1y": 9543.481298446655,
+  "ce_mean_rank": 8982.789974212646,
+  "store_tgap": 8222.415123939514,
+  "ce_max": 7755.72189617157,
+  "rank_bm25": 7752.2956647872925,
+  "cat_time_gap": 6642.4464111328125,
+  "title_len": 6386.564546585083,
+  "f_title": 6203.5155420303345,
+  "f_features": 5739.464091300964,
+  "cat_frac_3m": 5710.576872825623,
+  "f_description": 5425.884199142456,
+  "q_span_logd": 5345.968188285828,
+  "cat_frac_1y": 5236.594442367554,
+  "ce_mean": 5232.3924951553345,
+  "length_logratio": 4930.519480705261,
+  "rev_mean": 4679.283596992493,
+  "rev_min": 4663.724504470825,
+  "verified_agree": 4396.994611740112,
+  "rev_max": 4343.031559944153,
+  "store_frac_1y": 4326.1574239730835,
+  "rank_ctr": 4270.632884025574,
+  "title_cov_maxrev": 3411.9393215179443,
+  "store_frac_3m": 3397.4587440490723,
+  "ce_top2": 3312.6209030151367,
+  "bm25_noexp": 3133.480495452881,
+  "span_logratio": 2906.2585620880127,
+  "rank_bert": 2869.535297393799,
+  "title_cov": 2849.73588848114,
+  "store_items_log": 2703.857560157776,
+  "store_cov": 2506.408699989319,
+  "f_store": 2427.9743871688843,
+  "near_90d_frac": 2362.919327735901,
+  "bm25_gain": 2332.054507255554,
+  "rr_cen": 1972.5255060195923,
+  "rr_meanmax": 1879.4142026901245,
+  "bm25_exp": 1770.062599182129,
+  "near_1y_frac": 1417.6294040679932,
+  "title_hit": 1364.0893754959106,
+  "bi_max": 1117.1175985336304,
+  "bi_sum": 1071.1590013504028,
+  "cat_match": 1027.1882972717285,
+  "q_rating_std": 981.8336009979248,
+  "rating_std_diff": 661.0038833618164,
+  "num_hit": 641.5105962753296,
+  "rev_top10_frac": 521.9120998382568,
+  "desc_empty": 476.4645948410034,
+  "low_star_diff": 460.8833017349243,
+  "q_verified_share": 439.81660556793213,
+  "bi_rev_frac": 344.2144021987915,
+  "tbi_rev_frac": 336.7645778656006,
+  "rating_hist_l1": 286.70698165893555,
+  "model_hit": 138.4936008453369,
+  "model_rev_frac": 104.73700141906738,
+  "known": 0.0,
+  "n_rev": 0.0
+ }
+}

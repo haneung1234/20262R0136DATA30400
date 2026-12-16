@@ -22,6 +22,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--a_train", type=float, default=None, help="minimax 선택 대신 이 seen 비율로 최종 모델 학습")
 ap.add_argument("--alphas", default=None, help="평가할 alpha 목록 (예: 0.55,0.6,0.65). 기본은 alpha.json 범위")
 ap.add_argument("--suffix", default="", help="출력 파일 이름에 붙일 이름 (덮어쓰기 방지)")
+ap.add_argument("--no_ce", action="store_true", help="크로스인코더 점수가 있어도 쓰지 않음")
 args = ap.parse_args()
 SUF = (f"_{args.suffix}" if args.suffix else "") + ("" if args.a_train is None else f"_a{args.a_train}")
 T0 = time.time()
@@ -549,6 +550,30 @@ def add_tpool(Z, name, fn):
 
 PX = add_tpool(PX, f"ltr_proxy_{tag}_tpool", proxy_tpool)
 
+CTAG = "_".join(cfg["lists"]) + f"_w{bw}_" + "_".join(map(str, rw)) + f"_k{rk_}"
+CE_PATH = os.path.join(OUT, f"ce_scores_{CTAG}.npz")
+CE_NAMES = ["ce_max", "ce_mean", "ce_top2", "ce_mean_z", "ce_mean_rank", "ce_max_rank"]
+USE_CE = os.path.exists(CE_PATH) and not args.no_ce
+log(f"크로스인코더 점수: {'사용 ' + CE_PATH if USE_CE else '없음/사용 안 함'}")
+
+
+def add_ce(Z, part):
+    if not USE_CE:
+        return Z
+    z = np.load(CE_PATH)
+    assert (z[f"{part}_cand"] == Z["cand"]).all(), f"{part} 후보가 크로스인코더 채점 대상과 다름"
+    S = z[part]
+    assert not np.isnan(S).any(), f"{part} 크로스인코더 점수에 빈 값"
+    m = S[:, :, 1]
+    zsc = (m - m.mean(1, keepdims=True)) / (m.std(1, keepdims=True) + 1e-6)
+    rk = lambda v: np.argsort(np.argsort(-v, 1, kind="stable"), 1).astype(np.float32) + 1
+    E = np.concatenate([S, np.stack([zsc, rk(m), rk(S[:, :, 0])], 2)], 2).astype(np.float32)
+    Z["X"] = np.concatenate([Z["X"], E], axis=2)
+    Z["names"] = list(Z["names"]) + CE_NAMES
+    return Z
+
+
+PX = add_ce(PX, "proxy")
 log(f"proxy 특징 {PX['X'].shape}")
 
 # 쿼리 카테고리 분류기 자체 정확도 (참고)
@@ -600,7 +625,7 @@ base = eval_scores(-np.tile(np.arange(K, dtype=np.float32), (n_grp, 1)))
 log("RRF 후보 순서 그대로: " + "  ".join(f"a={a}: R@10={tl(base, a):.4f}" for a in alphas)
     + f"  (seen {base['seen'][10]:.4f} / unseen {base['unseen'][10]:.4f})")
 
-runs = {}
+runs, oofs = {}, {}
 for a_train in A_TRAIN:
     rng = np.random.RandomState(SEED)
     oof = np.zeros((n_grp, K), np.float32)
@@ -615,6 +640,7 @@ for a_train in A_TRAIN:
         oof[va] = bst.predict(X[va].reshape(-1, nf), num_iteration=bst.best_iteration).reshape(-1, K)
     res = eval_scores(oof)
     runs[a_train] = {"res": res, "iters": iters}
+    oofs[a_train] = oof
     log(f"a_train={a_train}: iters={iters}  seen R@10={res['seen'][10]:.4f} unseen R@10={res['unseen'][10]:.4f}  "
         + "  ".join(f"a={a}: {tl(res, a):.4f}" for a in alphas))
 
@@ -623,6 +649,7 @@ regret = {t: max(best_at[a] - tl(v["res"], a) for a in alphas) for t, v in runs.
 a_sel = min(runs, key=lambda t: regret[t]) if args.a_train is None else args.a_train
 n_iter = int(np.mean(runs[a_sel]["iters"]) * 1.1)
 log(f"선택 a_train={a_sel} (max regret {regret[a_sel]:.4f}), 최종 라운드 {n_iter}")
+np.savez(os.path.join(OUT, f"ltr_oof{SUF}.npz"), oof=oofs[a_sel], cand=CAND, meta=M)   # 사례 분석용 검증 예측
 
 # 최종 모델: 검증 쿼리 전체
 final = lgb.train(LGB_PARAMS, to_lgb(pick_groups(np.arange(n_grp), a_sel, np.random.RandomState(SEED))),
@@ -634,6 +661,7 @@ with open(os.path.join(OUT, f"ltr_model{SUF}.txt"), "w", encoding="utf-8") as f:
 
 TX = npz_cached(f"ltr_test_{tag}", test_part)
 TX = add_tpool(TX, f"ltr_test_{tag}_tpool", test_tpool)
+TX = add_ce(TX, "test")
 log(f"test 특징 {TX['X'].shape}")
 assert TX["names"] == NAMES
 St = final.predict(TX["X"].reshape(-1, nf)).reshape(-1, K)

@@ -1,0 +1,25 @@
+{
+ "fold": 1,
+ "queries": 9000,
+ "groups": 18000,
+ "steps": 1125,
+ "args": {
+  "cmd": "train",
+  "model": "bert-base-uncased",
+  "fold": 1,
+  "cands": null,
+  "neg": "bm25,bert",
+  "epochs": 1,
+  "reviews_per_query": 2,
+  "group": 8,
+  "batch": 16,
+  "lr": 2e-05,
+  "r_len": 96,
+  "d_len": 128,
+  "score_batch": 1024,
+  "shard": 1000,
+  "limit_queries": 0,
+  "device": "cuda"
+ },
+ "final_loss": 1.710184184225624
+}

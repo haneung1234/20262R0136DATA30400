@@ -1,0 +1,38 @@
+GPU=NVIDIA L4 amp=torch.bfloat16
+[      4s] 토큰화 완료
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5603.41it/s]
+[transformers] [1mBertForSequenceClassification LOAD REPORT[0m from: bert-base-uncased
+Key                                        | Status     | 
+-------------------------------------------+------------+-
+cls.predictions.bias                       | UNEXPECTED | 
+cls.seq_relationship.bias                  | UNEXPECTED | 
+cls.seq_relationship.weight                | UNEXPECTED | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED | 
+cls.predictions.transform.dense.bias       | UNEXPECTED | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED | 
+cls.predictions.transform.dense.weight     | UNEXPECTED | 
+classifier.weight                          | MISSING    | 
+classifier.bias                            | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+/home/ec2-user/SageMaker/proj/src/cross_encoder.py:165: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=(dev == "cuda" and amp_dtype == torch.float16))
+[      5s] fold 1: 쿼리 9000, 그룹 18000, 스텝 1125
+[      6s] fold 1 step 0/1125 loss 2.0992 (eta 117m)
+[     79s] fold 1 step 100/1125 loss 1.9766 (eta 13m)
+[    151s] fold 1 step 200/1125 loss 1.8580 (eta 12m)
+[    224s] fold 1 step 300/1125 loss 1.8041 (eta 10m)
+[    296s] fold 1 step 400/1125 loss 1.7744 (eta 9m)
+[    369s] fold 1 step 500/1125 loss 1.7606 (eta 8m)
+[    442s] fold 1 step 600/1125 loss 1.7254 (eta 6m)
+[    514s] fold 1 step 700/1125 loss 1.7181 (eta 5m)
+[    586s] fold 1 step 800/1125 loss 1.7102 (eta 4m)
+[    658s] fold 1 step 900/1125 loss 1.7123 (eta 3m)
+[    731s] fold 1 step 1000/1125 loss 1.7155 (eta 2m)
+[    803s] fold 1 step 1100/1125 loss 1.7026 (eta 0m)
+[    821s] fold 1 step 1124/1125 loss 1.7102 (eta 0m)
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.89it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.89it/s]
+[    821s] fold 1 저장: /home/ec2-user/SageMaker/proj/outputs/ce_model_fold1
+[    899s] sanity (검증 200개, BM25 top-50 재정렬): BM25 R@10=0.570 -> CE R@10=0.630

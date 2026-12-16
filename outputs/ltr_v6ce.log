@@ -1,0 +1,29 @@
+[     8s] RRF 설정: lists=['bm25', 'bert', 'e5', 'e5l', 'ctr'] bm25_w=4.0 weights=[0.2, 0.2, 0.0, 0.4, 0.2] k=10  alphas=[0.55, 0.6, 0.65]
+[    11s] 토큰 준비 완료
+[    13s] 카테고리 분류기 준비 완료
+[    42s] proxy rot0 seen: 특징 (2000, 100, 55), 후보 R@10=0.6410 R@100=0.9250
+[    68s] proxy rot0 unseen: 특징 (2000, 100, 55), 후보 R@10=0.5990 R@100=0.8940
+[   100s] proxy rot1 seen: 특징 (2000, 100, 55), 후보 R@10=0.6470 R@100=0.9245
+[   135s] proxy rot1 unseen: 특징 (2000, 100, 55), 후보 R@10=0.5995 R@100=0.8970
+[   171s] proxy rot2 seen: 특징 (2000, 100, 55), 후보 R@10=0.6485 R@100=0.9235
+[   204s] proxy rot2 unseen: 특징 (2000, 100, 55), 후보 R@10=0.6025 R@100=0.8905
+[   206s] tpool proxy rot0 seen
+[   207s] tpool proxy rot0 unseen
+[   207s] tpool proxy rot1 seen
+[   208s] tpool proxy rot1 unseen
+[   209s] tpool proxy rot2 seen
+[   210s] tpool proxy rot2 unseen
+[   210s] 크로스인코더 점수: 사용 C:\Users\한은결\Downloads\20262R0136DATA30400\outputs\ce_scores_bm25_bert_e5_e5l_ctr_w4.0_0.2_0.2_0.0_0.4_0.2_k10.npz
+[   211s] proxy 특징 (12000, 100, 68)
+[   211s] 리뷰->카테고리 분류 정확도(검증, 리뷰 5개): 0.7195
+[   212s] RRF 후보 순서 그대로: a=0.55: R@10=0.6252  a=0.6: R@10=0.6274  a=0.65: R@10=0.6297  (seen 0.6455 / unseen 0.6003)
+[   274s] a_train=0.29: iters=[116, 112, 195, 125, 124]  seen R@10=0.7487 unseen R@10=0.7095  a=0.55: 0.7310  a=0.6: 0.7330  a=0.65: 0.7350
+[   358s] a_train=0.5: iters=[149, 144, 180, 142, 143]  seen R@10=0.8133 unseen R@10=0.6758  a=0.55: 0.7515  a=0.6: 0.7583  a=0.65: 0.7652
+[   438s] a_train=0.6: iters=[135, 276, 129, 137, 162]  seen R@10=0.8260 unseen R@10=0.6570  a=0.55: 0.7500  a=0.6: 0.7584  a=0.65: 0.7669
+[   503s] a_train=0.7: iters=[145, 159, 141, 134, 124]  seen R@10=0.8415 unseen R@10=0.6310  a=0.55: 0.7468  a=0.6: 0.7573  a=0.65: 0.7678
+[   503s] 선택 a_train=0.5 (max regret 0.0026), 최종 라운드 166
+[   516s] 특징 중요도(gain) 상위: rrf_score=0.337, rrf_rank=0.167, span_overlap=0.045, rank_e5=0.044, gap_nearest_logd=0.044, gap_min_logd=0.040, bm25_exp_rel=0.030, helpful_max_diff=0.024, bm25_noexp_rel=0.022, ce_max_rank=0.016, ce_mean_z=0.013, rank_e5l=0.013, cat_dot=0.012, store_minus_cat_1y=0.011, ce_mean_rank=0.010
+[   597s] rrf_test_top100 과 후보 일치율: 0.0344
+[   988s] test 특징 (19858, 100, 68)
+테스트 top-1 중 학습 아이템 비율: 0.696 (RRF: 0.563)
+[   993s] saved C:\Users\한은결\Downloads\20262R0136DATA30400\outputs\submission_ltr_v6ce_a0.5.csv
