@@ -9,7 +9,7 @@ from functools import lru_cache
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "outputs")
+OUT = os.path.join(ROOT, os.environ.get("OUT_DIR", "outputs"))   # 다른 폴더에 결과를 쓰려면 OUT_DIR 지정
 CACHE = os.path.join(OUT, "cache")
 os.makedirs(CACHE, exist_ok=True)
 

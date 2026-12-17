@@ -1,0 +1,7 @@
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+lightgbm>=4.3
+nltk>=3.8
+torch>=2.1
+transformers>=4.40

@@ -5,3 +5,7 @@ aws_upload.zip
 aws_results.tar.gz
 __pycache__/
 *.pyc
+outputs/logs/
+repro_upload.zip
+output_test/cache/
+repro_lite.zip
