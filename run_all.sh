@@ -115,7 +115,8 @@ run ltr_v6 src/ltr.py --alphas 0.55,0.6,0.65 --a_train 0.5 --suffix v6 --no_ce
 # 9) 보고서용 자료 (RRF 후보 파일이 필요)
 if ! ls $O/cands_bm25_bert_e5_e5l_ctr_*.npz >/dev/null 2>&1 || [ "$FULL" = 1 ]; then
   step "RRF 후보 저장"; run candidates src/candidates.py
-fi (단일 방법 제출 파일, 검색기별 검증 성능, 사례)
+fi
+# 보고서 자료 (단일 방법 제출 파일, 검색기별 검증 성능, 사례)
 step "보고서 자료"
 run report src/report.py --oof $O/ltr_oof_v6_a0.5.npz
 
